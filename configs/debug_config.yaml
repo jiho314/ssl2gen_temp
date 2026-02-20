@@ -1,0 +1,72 @@
+# Debug configuration for single-image overfitting test
+
+model:
+  type: "dino"  # dino or other SSL encoder
+  # dino_model: "dinov2_vits14"  # full model for better results
+  dino_model: "dinov2_vitg14_reg"  # smaller model for faster debugging
+  learn_mask_token: false
+  pretrained : true
+
+  # Model architecture
+  decoder_depth: 2
+  decoder_embed_dim: 512
+  decoder_num_heads: 8
+  reg_token_num: 4
+  class_token_num: 4
+  class_drop_prob: 0.0
+  class_num: 1000
+  grad_checkpointing: false
+  mask_ratio_min: 0.7 # 0.7 not bad, 0.0 better,
+  mask_ratio_std: 0.25
+
+  # Image settings
+  img_size: 224
+  token_size: 16
+  resize_interpolate_mode: "nearest"
+
+  # Denoiser settings
+  denoiser:
+    depth: 4
+    width: 1024
+    P_std: 0.8
+    P_mean: 0.8
+    t_eps: 0.05
+
+  # SSL encoder training mode
+  sslenc_training_mode: "lora"  # "freeze" | "lora" | "full"
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.0
+
+  denoiser_batch_mul: 4
+
+  # Positional embedding type
+  pos_embed_type: "sinusoidal_2d" # learnable is bad  # "learnable" | "sinusoidal_2d"
+
+training:
+  # Single image overfitting for debugging
+  batch_size: 1
+  num_iterations: 2000
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  grad_clip: 1.0
+
+  # Logging
+  log_every: 10
+
+  # Sampling during training
+  sample_every: 1000  # Sample every N iterations (0 to disable)
+  sample_num_iter: 64  # Number of iterations for sampling
+  sample_denoiser_step: 50  # Denoiser steps for sampling
+
+  # Device (will auto-detect cuda/cpu)
+  device: "cuda"  # Will fallback to CPU if CUDA unavailable
+  seed: 42
+
+data:
+  # ImageNet settings
+  imagenet_dir: "/dataset/imagenet/train"
+  class_folder: null  # null = use first available class, or specify like "n01440764"
+  img_size: 224
+  num_channels: 3
+  class_id: 281  # ImageNet class: tabby cat (for class embedding)
